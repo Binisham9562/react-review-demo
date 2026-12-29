@@ -1,0 +1,50 @@
+name: Repo-aware PR review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Download the repo with full Git history
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # 2. Install ts-morph in a temporary folder
+      - name: Install ts-morph
+        run: npm install --prefix /tmp/ast ts-morph@29.1.1
+
+      # 3. Find the related code and create mr_context.txt
+      - name: Generate related-code context
+        env:
+          CI_MERGE_REQUEST_DIFF_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          NODE_PATH=/tmp/ast/node_modules node generate_context.cjs
+          cat mr_context.txt
+
+      # 4. Review the PR with that context
+      - name: PR-Agent review
+        uses: docker://pragent/pr-agent:0.51.0-github_action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          config.model: "gemini/gemini-3.8-flash"
+          config.fallback_models: "[]"
+          github_action_config.pr_actions: '["opened", "reopened", "synchronize"]'
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
+          ARTIFACT_PATH: mr_context.txt
+          ARTIFACT_INSTRUCTIONS: "These are unchanged repo files that use the changed code. If this PR clearly breaks one of them, report it on the changed line and name the affected file."
