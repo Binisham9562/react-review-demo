@@ -44,7 +44,8 @@ jobs:
           config.fallback_models: "[]"
           github_action_config.pr_actions: '["opened", "reopened", "synchronize"]'
           github_action_config.auto_review: "true"
-          github_action_config.auto_describe: "false"
+          github_action_config.auto_describe: "true"
+          artifacts.target_commands: '["pr_reviewer"]'
           github_action_config.auto_improve: "false"
           ARTIFACT_PATH: mr_context.txt
           ARTIFACT_INSTRUCTIONS: "These are unchanged repo files that use the changed code. If this PR clearly breaks one of them, report it on the changed line and name the affected file."
