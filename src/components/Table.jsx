@@ -1,5 +1,5 @@
 // Shared component: used by the Orders and Users pages.
-export function Table({ columns, rows }) {
+export function Table({ columns, items }) {
   return (
     <table>
       <thead>
@@ -10,7 +10,7 @@ export function Table({ columns, rows }) {
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
+        {items.map((row) => (
           <tr key={row.id}>
             {columns.map((column) => (
               <td key={column}>{row[column]}</td>
